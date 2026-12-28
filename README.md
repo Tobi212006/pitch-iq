@@ -1,124 +1,232 @@
-# PitchIQ — Premier League Analytics, 3D Tactics & Match Forecasting
+# PitchIQ — Premier League Analytics, Forecasting & Tactical Studio
 
-**PitchIQ** is a full-stack English Premier League intelligence platform combining live 2026/27 match and player data, probabilistic match prediction models, true-role Expected Starting XI lineups, interactive 3D and 2D tactical boards, a Star Players scouting desk, and a Team of the Season XI builder.
+> A full-stack football intelligence platform combining Premier League data, probabilistic match forecasts, player and team analysis, and an interactive tactical workspace.
 
-Designed with a crisp **Midnight Navy → Slate-Teal** sports broadcast identity on a daylight cool-mist workspace (`#EEF2F7`), PitchIQ turns raw Premier League data into an interactive matchday experience for fans, analysts, and coaches.
+**Live application:** https://pitch-iqhero.ai.studio/  
+**Repository:** https://github.com/Tobi212006/pitch-iq
 
----
+PitchIQ explores how football data can be turned into useful matchday and coaching insights. It brings prediction models, expected lineups, player scouting, team comparisons, and tactical visualisation into one product.
 
-## Core Features
-
-### 1. Match Prediction Engine & Walk-Forward Validation
-- **Multi-Model Forecasts**: Calibrated 1X2 probabilities, exact scoreline probability matrix (heatmap), expected goals (`xG`), BTTS, Over/Under `1.5 / 2.5 / 3.5` markets, and confidence tiers.
-- **Model Switching**: Compare **Ensemble**, **Dixon-Coles**, **Poisson**, **Logistic Regression**, and **Gradient-Boosted Stumps** side by side.
-- **Forecasting Lab & Elo**: Full-season Monte Carlo table simulator, live Elo ratings, historical power rankings, interactive what-if scenario tester, and live model-weight tuner with instant backtest recompute.
-
-### 2. Real-Position Expected Starting XI Engine (`playerRoleAtlas`)
-- Combines live Premier League `element_type`, `minutes`, `starts`, and injury/availability status (`status`, `chance_of_playing_next_round`) with a club-disambiguated real-world tactical slot atlas (`GK`, `LB`, `CB`, `RB`, `DM`, `CM`, `AM`, `LW`, `RW`, `ST`).
-- Prevents position scrambling (e.g., strikers stay at `ST`, wingers stay wide on `LW`/`RW`, full-backs stay on `LB`/`RB`, centre-backs stay central) and filters out low-minute fringe cameos ahead of regular starters.
-
-### 3. 11v11 Head-to-Head Matchup Board
-- Compare any two Premier League clubs on a straight, mirror-aligned **Expected Starting XI vs Expected Starting XI** pitch — inside both the **Compare** page and **Match Centre**.
-- Inspect individual players (role, starts, minutes, goals, assists, `xG`) and review four key on-pitch tactical duels (`Flank Battles`, `ST vs CB Box Duel`, `Counter Threat`, `Midfield Engine`).
-
-### 4. Interactive 3D Technical Manager Board & Coaching Studio
-- **3D Manager Board**: Defaults to a flat, straight tactical view (`tilt: 0, rotate: 0`) with optional 3D camera presets, live club-specific buildup patterns, and direct drag-and-drop player positioning on the pitch.
-- **2D Coaching Studio (`4v4` to `11v11`)**: Build custom phases, rename players, edit jersey numbers and roles, draw curved passing/movement arrows, attach phase coaching notes, play animated sequences, share auto-loading `#board=...` URLs, and export **PNGs**, **storyboard sheets**, or **WebM video clips**.
-
-### 5. Star Players Scouting Desk & Team of the Season XI
-- Live sortable leaderboards (`Top Scorers`, `Playmakers`, `Red-Hot Form`, `ICT Impact`, `Clean Sheets`) with **Per-90 toggles** and **xG overperformance filters** (`Clinical`, `Unlucky`, `Regular`).
-- Click any player to open a **percentile radar dossier modal**, compare any two players head-to-head on dual Recharts radars, or assemble a custom **Team of the Season XI** with strict role enforcement and `localStorage` persistence.
-
-### 6. Broadcast Dashboard & Personalization
-- Two-tier broadcast command bar featuring a **Favorite Club pin switcher** (persisted in `localStorage` with dynamic club accent chrome) and a **live 20-club crest quick-dock**.
-- Rotating conveyor belt of upcoming fixtures, updated **2026/27 manager profiles**, and Google Sign-In cloud bookmarking backed by **Firebase Firestore**.
+The experience is designed around a modern sports-broadcast interface: a midnight-navy and slate-teal visual identity, responsive data views, and interactive pitch tools.
 
 ---
 
-## Tech Stack
+## Product overview
 
-| Layer | Technology |
-| :--- | :--- |
-| **Frontend** | React 19, TypeScript, Vite, Tailwind CSS v4 |
-| **Motion & 3D** | Framer Motion, GSAP, Three.js |
-| **Data Visualization** | Recharts, Custom Interactive SVG Tactical Pitches |
-| **Backend** | Node.js, Express (`server.ts` serving API + Vite middleware) |
-| **Persistence & Auth** | Firebase Authentication & Cloud Firestore (`localStorage` for offline/client preferences) |
-| **Data Sources** | Live official Premier League API (`bootstrap-static` / `fixtures`), OpenFootball archive |
+### Match forecasting and model comparison
+
+- Home win / draw / away win (1X2) probability forecasts.
+- Exact-score probability matrix and expected-goals (xG) estimates.
+- Both-teams-to-score and goal-total market estimates.
+- Side-by-side model views for Ensemble, Dixon–Coles, Poisson, Logistic Regression, and gradient-boosted approaches.
+- Monte Carlo season simulations, Elo ratings, historical power rankings, and what-if scenarios.
+- Forecasting lab controls for exploring model weights and backtest behaviour.
+
+**Important:** Forecasts are statistical estimates, not guarantees. Their reliability depends on data coverage, assumptions, calibration, and validation. They should not be treated as betting advice.
+
+### Expected Starting XI and player-role mapping
+
+The expected-lineup engine combines player information such as:
+
+- Position and player role.
+- Minutes played and starts.
+- Availability and injury-status fields where supplied by the data source.
+- Club-specific tactical slot mapping.
+
+The role atlas is designed to keep players in plausible positions (for example, centre-backs in central defensive slots and strikers in central attacking slots), rather than simply filling a formation by sorting players.
+
+### 11v11 club matchup board
+
+- Compare two Premier League clubs using expected lineups.
+- Inspect player roles and available individual statistics.
+- Explore flank battles, striker-versus-centre-back matchups, counter-attacking threats, and midfield comparisons.
+- Use the comparison experience in the Compare area and Match Centre.
+
+### Interactive manager board and coaching studio
+
+- Drag players to adjust their positions on the pitch.
+- Switch between 2D tactical work and 3D camera views.
+- Create custom formations and phases from 4v4 through 11v11.
+- Rename players and edit shirt numbers and roles.
+- Draw curved passing and movement routes.
+- Add coaching notes and animate tactical sequences.
+- Share boards through encoded board links.
+- Export tactical work as PNG images, storyboard sheets, and WebM clips.
+
+### Player scouting and Team of the Season
+
+- Sortable player leaderboards for goals, assists, form, impact, and clean sheets.
+- Per-90 views and xG overperformance filters.
+- Player profile dossiers with percentile radar visualisations.
+- Side-by-side player comparisons.
+- Role-aware Team of the Season XI builder with locally saved selections.
+
+### Broadcast dashboard and personalisation
+
+- Premier League club quick-access navigation.
+- Favourite-club selection and personalised accent styling.
+- Upcoming fixture display.
+- Manager and club information views.
+- Firebase Authentication and Firestore-backed cloud bookmarking, alongside local preferences where configured.
 
 ---
 
-## Project Structure
+## Technology
+
+| Area | Technologies |
+| --- | --- |
+| Frontend | React 19, TypeScript, Vite |
+| Styling | Tailwind CSS v4 |
+| Motion | Framer Motion, GSAP |
+| 3D | Three.js |
+| Charts and visualisation | Recharts, SVG tactical pitch components |
+| Server | Node.js, Express, TypeScript |
+| Authentication and persistence | Firebase Authentication, Cloud Firestore, browser localStorage |
+| Football data | Premier League public data endpoints and OpenFootball historical data |
+
+---
+
+## Architecture at a glance
+
+The application uses a React client with an Express server. The server-side services are responsible for football-data ingestion, tactical analysis, role-aware lineup construction, and match forecasting. Shared TypeScript contracts help keep data structures consistent between the client and server.
 
 ```text
-├── server.ts                    # Express API entry point & Vite dev middleware
+pitch-iq/
+├── server.ts
 ├── server/
-│   ├── eplDataService.ts        # Live EPL ingestion, normalization, caching & retries
-│   ├── playerRoleAtlas.ts       # Real-world 2026/27 slot atlas & Expected XI builder
-│   ├── tacticalAnalysis.ts      # Club tactical profiles, phases & buildup geometry
-│   └── predictionEngine.ts      # Dixon-Coles, Poisson, Logistic & Ensemble models
+│   ├── eplDataService.ts
+│   ├── playerRoleAtlas.ts
+│   ├── tacticalAnalysis.ts
+│   └── predictionEngine.ts
 ├── shared/
-│   └── types.ts                 # Shared TypeScript contracts (client + server)
+│   └── types.ts
 └── src/
-    ├── App.tsx                  # Two-tier broadcast shell, nav, club dock & auth
+    ├── App.tsx
     ├── components/
-    │   ├── HeadToHeadLineupBoard.tsx  # 11v11 Expected XI vs XI matchup board
-    │   ├── TacticalManager3D.tsx      # Straight/3D drag-and-drop manager board
-    │   ├── MatchCentreModal.tsx       # Fixture modal (Forecast, Stats, H2H, Tactics)
-    │   ├── MatchConveyorBelt.tsx      # Rotating upcoming fixtures carousel
-    │   ├── StarPlayerProfileModal.tsx # Percentile radar player dossier
-    │   ├── PlayerComparisonPanel.tsx  # Head-to-head player radar & duel bars
-    │   └── TeamOfSeasonBuilder.tsx    # Strict-role Team of the Season XI pitch builder
-    └── pages/                   # Dashboard, Stars & XI, Fixtures, Predictions, Tactics, Table, Clubs, Compare, History, Lab & Elo
+    │   ├── HeadToHeadLineupBoard.tsx
+    │   ├── TacticalManager3D.tsx
+    │   ├── MatchCentreModal.tsx
+    │   ├── MatchConveyorBelt.tsx
+    │   ├── StarPlayerProfileModal.tsx
+    │   ├── PlayerComparisonPanel.tsx
+    │   └── TeamOfSeasonBuilder.tsx
+    └── pages/
 ```
+
+The tree above highlights key modules; it is not intended to be an exhaustive file listing.
 
 ---
 
-## Local Development
+## Run locally
+
+### Requirements
+
+- Node.js (use a current supported LTS release).
+- npm.
+- Firebase project credentials only if you want to use the Firebase-backed features.
+
+### Setup
 
 ```bash
-# 1. Install dependencies
+git clone https://github.com/Tobi212006/pitch-iq.git
+cd pitch-iq
 npm install
+```
 
-# 2. Configure optional environment variables
+Create a local environment file from the example if the repository contains one:
+
+```bash
 cp .env.example .env
+```
 
-# 3. Start full-stack dev server (port 3000)
+Then start the development server:
+
+```bash
 npm run dev
 ```
 
-Open `http://localhost:3000`. Live Premier League data and the OpenFootball historical archive require **no API key**. Optional enrichment can be configured via `FOOTBALL_DATA_API_KEY` in `.env` (see `.env.example`).
+Open the local URL printed by the server (the documented default is `http://localhost:3000`).
 
-### Verification & Production Build
+### Available scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the Express/Vite development server |
+| `npm run lint` | Run the TypeScript compiler check |
+| `npm run build` | Create the production frontend build |
+| `npm start` | Start the server in production mode |
+| `npm run preview` | Preview a Vite build |
+
+Before deploying, run:
 
 ```bash
-npm run lint     # TypeScript type-check (tsc --noEmit)
-npm run build    # Production Vite bundle
-npm start        # Serve production app via tsx server.ts
+npm run lint
+npm run build
 ```
 
 ---
 
-## Security & Architecture Notes
-- Never commit `.env` files, service account keys, or private credentials.
-- External player and crest images use `referrerPolicy="no-referrer"` with clean fallback initials.
-- Firestore rules strictly scope saved predictions and tactical boards to authenticated owners.
+## Data, modelling and interpretation
+
+PitchIQ combines current-season football information with historical data where available. External data availability, endpoint behaviour, player availability fields, and fixture updates can change over time.
+
+A few principles matter when interpreting the application:
+
+1. **Live data is not the same as guaranteed real-time data.** Refresh frequency and completeness depend on the upstream source.
+2. **Expected lineups are estimates.** They are not official team sheets and may differ from a manager's confirmed selection.
+3. **xG and probability values are model outputs.** Different providers and modelling assumptions can produce different values.
+4. **Backtesting matters.** A model should be evaluated on time-ordered historical data, with no future information leaking into training or feature construction.
+5. **Missing data should be visible.** Treat unavailable statistics as unknown rather than silently interpreting them as zero.
 
 ---
 
-## Documentation Index
-- `PRD.md` — Product requirements and module specifications
-- `ARCHITECTURE.md` — Full-stack runtime and module architecture
-- `PREDICTION_ENGINE.md` — Statistical & ML methodology, zero-leakage validation
-- `DATA_PIPELINE.md` — Football API ingestion, normalization, and caching
-- `ANIMATION_SYSTEM.md` — Motion language, GSAP, Framer Motion, and Three.js
-- `DATABASE.md` — Firestore schema & companion relational DDL
-- `API.md` — Express REST API reference
-- `TESTING.md` — Verification checks and QA checklist
-- `DEPLOYMENT.md` — Cloud & hosting guide
-- `SECURITY.md` — Security architecture and access rules
+## Configuration and security
+
+- Keep `.env` files, API keys, Firebase service-account credentials, and private configuration out of Git.
+- Use environment variables for server-side secrets; never expose privileged credentials in client-side bundles.
+- Configure Firebase Authentication and Firestore security rules for the intended users and data ownership model.
+- Restrict Firestore reads and writes to authenticated, authorised users.
+- Validate and sanitise data received from external APIs and user-generated tactical-board content.
+- Do not rely on client-side checks as the only access-control mechanism.
+
+The optional football-data enrichment key is configured with `FOOTBALL_DATA_API_KEY` when supported by the local environment configuration. Check `.env.example` and the relevant service implementation for the exact variables currently used.
+
+---
+
+## Roadmap ideas
+
+Potential areas for continued development include:
+
+- Automated tests for prediction calculations and lineup-role constraints.
+- Reproducible, time-based model evaluation and calibration reporting.
+- Clear source timestamps and data freshness indicators in the interface.
+- Better graceful-degradation behaviour when upstream data is unavailable.
+- Accessibility and responsive-layout testing across devices.
+- Deployment health checks, structured logging, and documented API contracts.
+
+---
+
+## Contributing and feedback
+
+Ideas, bug reports, and constructive feedback are welcome. When reporting an issue, include:
+
+- The page or feature affected.
+- Steps to reproduce the behaviour.
+- Expected versus actual results.
+- Browser/device details and relevant console or server errors (with secrets removed).
+
+For code contributions, keep changes focused and run the available checks before opening a pull request.
+
+---
+
+## Project note
+
+PitchIQ is an independent football analytics and software-development project. It is not affiliated with or endorsed by the Premier League or its clubs. Club names, crests, player identities, and relevant statistics may be subject to the rights of their respective owners.
+
+Predictions and analytics are provided for exploration and informational purposes only.
 
 ---
 
 ## License
-Built as a full-stack sports analytics portfolio project. Premier League club crests, player names, and match statistics belong to their respective rights holders.
+
+No open-source licence is currently specified in this README. Unless a licence is added to the repository, do not assume that the source code is available for reuse, redistribution, or modification under an open-source licence.
