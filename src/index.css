@@ -1,0 +1,186 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Barlow Condensed", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-canvas: #eef2f7;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #f4f7fb;
+  --color-hairline: #dce3ec;
+  --color-obsidian: #0A1628;
+  --color-turf: #047857;
+  --color-signal: #10b981;
+  --color-amber-gold: #d97706;
+  --color-sky-data: #0369a1;
+}
+
+:root {
+  color-scheme: light;
+  --canvas: #eef2f7;
+  --surface: #ffffff;
+  --surface-elevated: #f4f7fb;
+  --border-subtle: #dce3ec;
+  --ink-primary: #0A1628;
+  --turf-emerald: #047857;
+  --signal-mint: #10b981;
+  --amber-trophy: #d97706;
+  --crimson-alert: #be123c;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--canvas);
+    color: #0A1628;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--canvas);
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, select, input {
+    outline-offset: 2px;
+  }
+
+  button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
+    outline: 2px solid #047857;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp Editorial White Card on Cool Broadcast Mist */
+.surface-card {
+  background: #ffffff;
+  border: 1px solid #dce3ec;
+  box-shadow: 0 1px 2px rgba(10, 22, 40, 0.04), 0 10px 24px -16px rgba(10, 22, 40, 0.16);
+}
+
+.surface-elevated {
+  background: #f4f7fb;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 2px 10px -4px rgba(10, 22, 40, 0.1);
+}
+
+/* Vibrant Stadium Broadcast Banner — Deep Midnight Navy → Slate-Teal with crisp turf stripes */
+.pl-royal-banner {
+  background-color: #091526;
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.028) 0px,
+      rgba(255, 255, 255, 0.028) 22px,
+      transparent 22px,
+      transparent 44px
+    ),
+    linear-gradient(125deg, #091526 0%, #0e2942 54%, #0b4a41 100%);
+  color: #ffffff;
+  border: 1px solid #1b324f;
+  box-shadow: 0 16px 36px -18px rgba(9, 21, 38, 0.48);
+}
+
+.prime-glow-emerald {
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35), 0 10px 24px -14px rgba(16, 185, 129, 0.25);
+}
+
+.prime-glow-cyan {
+  box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.35), 0 10px 24px -14px rgba(2, 132, 199, 0.25);
+}
+
+/* Fine architectural pitch blueprint grid */
+.daylight-pitch-grid {
+  background-image:
+    linear-gradient(rgba(10, 22, 40, 0.036) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(10, 22, 40, 0.036) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Bookshelf conveyor belt animations */
+@keyframes conveyorRightToLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes conveyorLeftToRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.conveyor-track-rtl {
+  display: flex;
+  width: max-content;
+  animation: conveyorRightToLeft var(--conveyor-duration, 55s) linear infinite;
+}
+
+.conveyor-track-ltr {
+  display: flex;
+  width: max-content;
+  animation: conveyorLeftToRight var(--conveyor-duration, 55s) linear infinite;
+}
+
+.conveyor-paused {
+  animation-play-state: paused !important;
+}
+
+.conveyor-stage {
+  perspective: 1200px;
+}
+
+.conveyor-book-card {
+  transform: rotateY(-4deg) translateZ(0);
+  transform-origin: center center;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.conveyor-book-card:hover {
+  transform: rotateY(0deg) translateY(-5px) scale(1.03) translateZ(20px);
+  box-shadow: 0 18px 34px -14px rgba(17, 24, 21, 0.22), 0 6px 14px -6px rgba(17, 24, 21, 0.08);
+}
+
+/* Crisp editorial scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #e2e8f0;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #0A1628;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "entities": {
+    "SavedPrediction": {
+      "title": "SavedPrediction",
+      "description": "A user-bookmarked pre-kickoff Premier League match prediction snapshot.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user owning this saved prediction.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fixtureId": {
+          "type": "number",
+          "description": "Numeric identifier of the Premier League fixture."
+        },
+        "matchweek": {
+          "type": "number",
+          "description": "Premier League matchweek number (1 to 38)."
+        },
+        "season": {
+          "type": "string",
+          "description": "Season label such as 2026/27.",
+          "maxLength": 16
+        },
+        "homeTeamName": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "awayTeamName": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "homeShortName": {
+          "type": "string",
+          "maxLength": 8
+        },
+        "awayShortName": {
+          "type": "string",
+          "maxLength": 8
+        },
+        "kickoffTime": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 40
+        },
+        "predictedOutcome": {
+          "type": "string",
+          "enum": ["H", "D", "A"]
+        },
+        "predictedScore": {
+          "type": "string",
+          "maxLength": 8,
+          "pattern": "^[0-9]+-[0-9]+$"
+        },
+        "homeWin": {
+          "type": "number",
+          "description": "Calibrated home win probability (0 to 1)."
+        },
+        "draw": {
+          "type": "number",
+          "description": "Calibrated draw probability (0 to 1)."
+        },
+        "awayWin": {
+          "type": "number",
+          "description": "Calibrated away win probability (0 to 1)."
+        },
+        "homeXg": {
+          "type": "number",
+          "description": "Projected home expected goals."
+        },
+        "awayXg": {
+          "type": "number",
+          "description": "Projected away expected goals."
+        },
+        "modelVersion": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "fixtureId",
+        "matchweek",
+        "season",
+        "homeTeamName",
+        "awayTeamName",
+        "homeShortName",
+        "awayShortName",
+        "kickoffTime",
+        "predictedOutcome",
+        "predictedScore",
+        "homeWin",
+        "draw",
+        "awayWin",
+        "homeXg",
+        "awayXg",
+        "modelVersion",
+        "createdAt"
+      ]
+    },
+    "TacticalBoard": {
+      "title": "TacticalBoard",
+      "description": "A user-saved multi-phase football tactics board formation and drawing animation.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "format": {
+          "type": "string",
+          "enum": ["4v4", "5v5", "7v7", "9v9", "11v11"]
+        },
+        "phaseCount": {
+          "type": "number"
+        },
+        "boardData": {
+          "type": "string",
+          "maxLength": 95000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "title", "format", "phaseCount", "boardData", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/savedPredictions/{predictionId}": {
+      "schema": {
+        "$ref": "#/entities/SavedPrediction"
+      },
+      "description": "Personal saved pre-kickoff match predictions isolated per authenticated user UID."
+    },
+    "/tacticalBoards/{boardId}": {
+      "schema": {
+        "$ref": "#/entities/TacticalBoard"
+      },
+      "description": "Personal saved multi-phase tactics boards isolated per authenticated user UID."
+    }
+  }
+}

@@ -1,0 +1,169 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Default-deny catch-all safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared hardened helper primitives
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isProb(v) {
+      return (v is int || v is float) && v >= 0 && v <= 1;
+    }
+
+    function isXg(v) {
+      return (v is int || v is float) && v >= 0 && v <= 10;
+    }
+
+    // Validation Blueprint synced verbatim with firebase-blueprint.json
+    function isValidSavedPrediction(data) {
+      return data.keys().hasAll([
+        'userId',
+        'fixtureId',
+        'matchweek',
+        'season',
+        'homeTeamName',
+        'awayTeamName',
+        'homeShortName',
+        'awayShortName',
+        'kickoffTime',
+        'predictedOutcome',
+        'predictedScore',
+        'homeWin',
+        'draw',
+        'awayWin',
+        'homeXg',
+        'awayXg',
+        'modelVersion',
+        'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'userId',
+        'fixtureId',
+        'matchweek',
+        'season',
+        'homeTeamName',
+        'awayTeamName',
+        'homeShortName',
+        'awayShortName',
+        'kickoffTime',
+        'predictedOutcome',
+        'predictedScore',
+        'homeWin',
+        'draw',
+        'awayWin',
+        'homeXg',
+        'awayXg',
+        'modelVersion',
+        'createdAt'
+      ])
+      && data.userId is string && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.userId == request.auth.uid
+      && data.fixtureId is int && data.fixtureId > 0 && data.fixtureId <= 1000000
+      && data.matchweek is int && data.matchweek >= 0 && data.matchweek <= 50
+      && data.season is string && data.season.size() > 0 && data.season.size() <= 16
+      && data.homeTeamName is string && data.homeTeamName.size() > 0 && data.homeTeamName.size() <= 64
+      && data.awayTeamName is string && data.awayTeamName.size() > 0 && data.awayTeamName.size() <= 64
+      && data.homeShortName is string && data.homeShortName.size() > 0 && data.homeShortName.size() <= 8
+      && data.awayShortName is string && data.awayShortName.size() > 0 && data.awayShortName.size() <= 8
+      && data.kickoffTime is string && data.kickoffTime.size() > 0 && data.kickoffTime.size() <= 40
+      && data.predictedOutcome in ['H', 'D', 'A']
+      && data.predictedScore is string && data.predictedScore.size() <= 8 && data.predictedScore.matches('^[0-9]+-[0-9]+$')
+      && isProb(data.homeWin)
+      && isProb(data.draw)
+      && isProb(data.awayWin)
+      && isXg(data.homeXg)
+      && isXg(data.awayXg)
+      && data.modelVersion is string && data.modelVersion.size() > 0 && data.modelVersion.size() <= 48
+      && data.createdAt is timestamp;
+    }
+
+    match /savedPredictions/{predictionId} {
+      // Single-doc get restricted strictly to owner
+      allow get: if isSignedIn() && isValidId(predictionId) && existing().userId == request.auth.uid;
+
+      // List queries strictly enforced by rules on resource.data.userId
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+
+      // Create enforces verified email, valid ID, exact blueprint, identity, and server timestamp
+      allow create: if isVerifiedUser()
+        && isValidId(predictionId)
+        && isValidSavedPrediction(incoming())
+        && incoming().createdAt == request.time;
+
+      // Update disallows mutating ownerId or createdAt and enforces strict field allowlist
+      allow update: if isVerifiedUser()
+        && isValidId(predictionId)
+        && existing().userId == request.auth.uid
+        && isValidSavedPrediction(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'predictedOutcome',
+          'predictedScore',
+          'homeWin',
+          'draw',
+          'awayWin',
+          'homeXg',
+          'awayXg',
+          'modelVersion'
+        ]);
+
+      // Delete restricted strictly to owner
+      allow delete: if isVerifiedUser()
+        && isValidId(predictionId)
+        && existing().userId == request.auth.uid;
+    }
+
+    function isValidTacticalBoard(data) {
+      return data.keys().hasAll(['userId', 'title', 'format', 'phaseCount', 'boardData', 'createdAt'])
+      && data.keys().hasOnly(['userId', 'title', 'format', 'phaseCount', 'boardData', 'createdAt'])
+      && data.userId is string && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.userId == request.auth.uid
+      && data.title is string && data.title.size() > 0 && data.title.size() <= 80
+      && data.format in ['4v4', '5v5', '7v7', '9v9', '11v11']
+      && data.phaseCount is int && data.phaseCount >= 1 && data.phaseCount <= 20
+      && data.boardData is string && data.boardData.size() > 2 && data.boardData.size() <= 95000
+      && data.createdAt is timestamp;
+    }
+
+    match /tacticalBoards/{boardId} {
+      allow get: if isSignedIn() && isValidId(boardId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(boardId)
+        && isValidTacticalBoard(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(boardId)
+        && existing().userId == request.auth.uid
+        && isValidTacticalBoard(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'format', 'phaseCount', 'boardData']);
+      allow delete: if isVerifiedUser()
+        && isValidId(boardId)
+        && existing().userId == request.auth.uid;
+    }
+  }
+}

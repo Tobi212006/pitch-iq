@@ -1,0 +1,6 @@
+{
+  "name": "EPL Predictor",
+  "description": "English Premier League match prediction and football analytics platform powered by live season data, Dixon-Coles & machine learning models, and broadcast-grade visualizations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
